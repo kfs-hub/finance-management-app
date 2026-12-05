@@ -1,6 +1,14 @@
 'use client';
 
-import { useMemo, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+} from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -13,7 +21,7 @@ import {
   UploadCloud,
 } from 'lucide-react';
 import { upsertCategoryRules } from '@/lib/category-rules';
-import { formatCurrency } from '@/lib/format';
+import { formatCurrency, getCurrentMonth } from '@/lib/format';
 import {
   autoCategorize,
   extractKeywordSuggestion,
@@ -38,6 +46,16 @@ import { useToast } from '@/components/ui/Toast';
 interface StatementImporterProps {
   categories: Category[];
   userRules: CategoryRule[];
+  initialDemoMode?: boolean;
+}
+
+function remapDateToMonth(dateStr: string, targetMonth: string): string {
+  const [, , dayPart] = dateStr.split('-');
+  const day = Number(dayPart) || 1;
+  const [y, m] = targetMonth.split('-').map(Number);
+  if (!y || !m) return dateStr;
+  const maxDay = new Date(y, m, 0).getDate();
+  return `${targetMonth}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
 }
 
 interface PreviewRow {
@@ -58,10 +76,12 @@ interface PreviewRow {
 export function StatementImporter({
   categories,
   userRules,
+  initialDemoMode = false,
 }: StatementImporterProps) {
   const router = useRouter();
   const toast = useToast();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const demoLoadedRef = useRef(false);
 
   const [dragging, setDragging] = useState(false);
   const [parsing, setParsing] = useState(false);
@@ -73,100 +93,144 @@ export function StatementImporter({
   const [showMapping, setShowMapping] = useState(false);
   const [previewRows, setPreviewRows] = useState<PreviewRow[]>([]);
   const [importing, setImporting] = useState(false);
+  const [demoRemapMonth, setDemoRemapMonth] = useState<string | null>(
+    initialDemoMode ? getCurrentMonth() : null
+  );
 
-  const buildPreviewRows = async (parsedRows: ParsedStatementRow[]) => {
-    const hashes = await Promise.all(
-      parsedRows.map((row) =>
-        generateImportHash({
+  const buildPreviewRows = useCallback(
+    async (parsedRows: ParsedStatementRow[]) => {
+      const hashes = await Promise.all(
+        parsedRows.map((row) =>
+          generateImportHash({
+            date: row.date,
+            description: row.description,
+            amount: row.amount,
+            balance: row.balance,
+          })
+        )
+      );
+
+      const supabase = createClient();
+      const existingDbHashes = await getExistingImportHashes(supabase, hashes);
+      const seenInFile = new Set<string>();
+
+      const built: PreviewRow[] = parsedRows.map((row, idx) => {
+        const hash = hashes[idx];
+        const inDb = existingDbHashes.has(hash);
+        const inFile = seenInFile.has(hash);
+        seenInFile.add(hash);
+
+        const isDuplicate = inDb || inFile;
+        const duplicateReason = inDb ? 'db' : inFile ? 'file' : null;
+        const categoryId = autoCategorize(
+          row.description,
+          row.type,
+          categories,
+          userRules
+        );
+
+        return {
+          id: `${row.rowIndex}-${idx}-${hash.slice(0, 8)}`,
           date: row.date,
           description: row.description,
           amount: row.amount,
-          balance: row.balance,
-        })
-      )
-    );
+          type: row.type,
+          categoryId,
+          importHash: hash,
+          isDuplicate,
+          duplicateReason,
+          selected: !isDuplicate,
+          rememberRule: false,
+          ruleKeyword: extractKeywordSuggestion(row.description),
+        };
+      });
 
-    const supabase = createClient();
-    const existingDbHashes = await getExistingImportHashes(supabase, hashes);
-    const seenInFile = new Set<string>();
+      setPreviewRows(built);
+    },
+    [categories, userRules]
+  );
 
-    const built: PreviewRow[] = parsedRows.map((row, idx) => {
-      const hash = hashes[idx];
-      const inDb = existingDbHashes.has(hash);
-      const inFile = seenInFile.has(hash);
-      seenInFile.add(hash);
+  const processFile = useCallback(
+    async (file: File, overrideMonth: string | null = null) => {
+      setParseError(null);
+      setFileName(file.name);
+      setDemoRemapMonth(overrideMonth);
 
-      const isDuplicate = inDb || inFile;
-      const duplicateReason = inDb ? 'db' : inFile ? 'file' : null;
-      const categoryId = autoCategorize(
-        row.description,
-        row.type,
-        categories,
-        userRules
-      );
-
-      return {
-        id: `${row.rowIndex}-${idx}-${hash.slice(0, 8)}`,
-        date: row.date,
-        description: row.description,
-        amount: row.amount,
-        type: row.type,
-        categoryId,
-        importHash: hash,
-        isDuplicate,
-        duplicateReason,
-        selected: !isDuplicate,
-        rememberRule: false,
-        ruleKeyword: extractKeywordSuggestion(row.description),
-      };
-    });
-
-    setPreviewRows(built);
-  };
-
-  async function processFile(file: File) {
-    setParseError(null);
-    setFileName(file.name);
-
-    if (file.size > MAX_IMPORT_FILE_BYTES) {
-      const msg = 'File size exceeds 5 MB limit.';
-      setParseError(msg);
-      toast.error(msg);
-      return;
-    }
-
-    setParsing(true);
-    try {
-      const result = await parseStatementFile(file);
-      setRawRows(result.rows);
-      setMapping(result.mapping);
-      setShowMapping(!result.autoDetected);
-
-      if (result.autoDetected) {
-        if (result.transactions.length === 0) {
-          setPreviewRows([]);
-          setParseError(
-            'Columns were detected, but no valid transaction rows were found. Try adjusting the column mapping.'
-          );
-          setShowMapping(true);
-        } else {
-          await buildPreviewRows(result.transactions);
-        }
-      } else {
-        setPreviewRows([]);
+      if (file.size > MAX_IMPORT_FILE_BYTES) {
+        const msg = 'File size exceeds 5 MB limit.';
+        setParseError(msg);
+        toast.error(msg);
+        return;
       }
-    } catch (err) {
-      const msg =
-        err instanceof Error ? err.message : 'Failed to parse statement file.';
-      setParseError(msg);
-      setRawRows([]);
-      setMapping(null);
-      setPreviewRows([]);
-      toast.error(msg);
-    } finally {
-      setParsing(false);
+
+      setParsing(true);
+      try {
+        const result = await parseStatementFile(file);
+        setRawRows(result.rows);
+        setMapping(result.mapping);
+        setShowMapping(!result.autoDetected);
+
+        if (result.autoDetected) {
+          if (result.transactions.length === 0) {
+            setPreviewRows([]);
+            setParseError(
+              'Columns were detected, but no valid transaction rows were found. Try adjusting the column mapping.'
+            );
+            setShowMapping(true);
+          } else {
+            const adjusted = overrideMonth
+              ? result.transactions.map((row) => ({
+                  ...row,
+                  date: remapDateToMonth(row.date, overrideMonth),
+                }))
+              : result.transactions;
+            await buildPreviewRows(adjusted);
+          }
+        } else {
+          setPreviewRows([]);
+        }
+      } catch (err) {
+        const msg =
+          err instanceof Error ? err.message : 'Failed to parse statement file.';
+        setParseError(msg);
+        setRawRows([]);
+        setMapping(null);
+        setPreviewRows([]);
+        toast.error(msg);
+      } finally {
+        setParsing(false);
+      }
+    },
+    [buildPreviewRows, toast]
+  );
+
+  useEffect(() => {
+    if (!initialDemoMode || demoLoadedRef.current) return;
+    demoLoadedRef.current = true;
+
+    async function loadSampleStatement() {
+      try {
+        const response = await fetch('/sample-statement.csv');
+        if (!response.ok) {
+          throw new Error('Could not load sample-statement.csv.');
+        }
+        const text = await response.text();
+        const file = new File([text], 'sample-statement.csv', {
+          type: 'text/csv',
+        });
+        await processFile(file, getCurrentMonth());
+      } catch (err) {
+        const msg =
+          err instanceof Error
+            ? err.message
+            : 'Failed to load sample statement.';
+        setParseError(msg);
+        toast.error(msg);
+      }
     }
-  }
+
+    void loadSampleStatement();
+  }, [initialDemoMode, processFile, toast]);
 
   function handleFileChange(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -216,7 +280,13 @@ export function StatementImporter({
         );
         return;
       }
-      await buildPreviewRows(extracted);
+      const adjusted = demoRemapMonth
+        ? extracted.map((row) => ({
+            ...row,
+            date: remapDateToMonth(row.date, demoRemapMonth),
+          }))
+        : extracted;
+      await buildPreviewRows(adjusted);
       setShowMapping(false);
     } catch (err) {
       const msg =

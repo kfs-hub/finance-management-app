@@ -275,11 +275,11 @@ export function DashboardWorkspace({
 
       {/* Charts Row 2 + Next Month Forecast */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="min-w-0 lg:col-span-2">
           <SpendingTrendLineChart data={trend} />
         </div>
 
-        <section className="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <section className="min-w-0 flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div>
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
@@ -358,7 +358,7 @@ export function DashboardWorkspace({
       {/* Bottom Row: Previous Month Comparison + Recent Transactions */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         {/* Previous Month Comparison */}
-        <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+        <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
           <div className="mb-4">
             <h2 className="text-sm font-semibold text-slate-900">
               Category Comparison vs Previous Month

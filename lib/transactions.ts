@@ -1,5 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import type { CategoryType, Database, Transaction } from '@/types/database';
+import type { Category, CategoryType, Database, Transaction } from '@/types/database';
 
 type AppSupabaseClient = SupabaseClient<Database>;
 
@@ -252,4 +252,36 @@ export function calculateTransactionTotals(
     totalExpenses,
     netBalance: totalIncome - totalExpenses,
   };
+}
+
+function escapeCsvCell(value: string): string {
+  if (/[",\r\n]/.test(value)) {
+    return `"${value.replace(/"/g, '""')}"`;
+  }
+  return value;
+}
+
+export function buildTransactionsCsv(
+  transactions: Transaction[],
+  categoryMap: Map<string, Category>
+): string {
+  const header = 'Date,Type,Category,Description,Amount (INR),Source';
+  const lines = transactions.map((tx) => {
+    const categoryName = tx.category_id
+      ? categoryMap.get(tx.category_id)?.name ?? 'Uncategorized'
+      : 'Uncategorized';
+    const amount = Number(tx.amount).toFixed(2);
+    const source = tx.source ?? 'manual';
+
+    return [
+      escapeCsvCell(tx.date),
+      escapeCsvCell(tx.type),
+      escapeCsvCell(categoryName),
+      escapeCsvCell(tx.description),
+      amount,
+      escapeCsvCell(source),
+    ].join(',');
+  });
+
+  return [header, ...lines].join('\r\n');
 }

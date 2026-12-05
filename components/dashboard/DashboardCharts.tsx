@@ -66,7 +66,7 @@ export function ExpensesPieChart({
   const mounted = useIsMounted();
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
       <div className="mb-4 flex items-center justify-between">
         <div>
           <h2 className="text-sm font-semibold text-slate-900">
@@ -168,7 +168,7 @@ export function IncomeVsExpensesBarChart({
   const mounted = useIsMounted();
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
       <div className="mb-4">
         <h2 className="text-sm font-semibold text-slate-900">
           Income vs Expenses
@@ -184,7 +184,7 @@ export function IncomeVsExpensesBarChart({
       ) : !mounted ? (
         <div className="h-64 animate-pulse rounded-lg bg-slate-100" />
       ) : (
-        <div className="h-64 w-full">
+        <div className="min-w-0 h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={data}
@@ -242,7 +242,7 @@ export function SpendingTrendLineChart({
   const hasExpenses = data.some((d) => d.expenses > 0);
 
   return (
-    <section className="rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
+    <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-5 shadow-xs">
       <div className="mb-4">
         <h2 className="text-sm font-semibold text-slate-900">Spending Trend</h2>
         <p className="text-xs text-slate-500">
@@ -258,7 +258,7 @@ export function SpendingTrendLineChart({
       ) : !mounted ? (
         <div className="h-64 animate-pulse rounded-lg bg-slate-100" />
       ) : (
-        <div className="h-64 w-full">
+        <div className="min-w-0 h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <LineChart
               data={data}

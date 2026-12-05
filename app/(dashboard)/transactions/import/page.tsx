@@ -5,8 +5,17 @@ import { StatementImporter } from '@/components/transactions/StatementImporter';
 
 export const dynamic = 'force-dynamic';
 
-export default async function ImportTransactionsPage() {
-  const supabase = await createClient();
+interface ImportTransactionsPageProps {
+  searchParams: Promise<{ demo?: string }>;
+}
+
+export default async function ImportTransactionsPage({
+  searchParams,
+}: ImportTransactionsPageProps) {
+  const [{ demo }, supabase] = await Promise.all([
+    searchParams,
+    createClient(),
+  ]);
 
   const [categories, userRules] = await Promise.all([
     getCategories(supabase),
@@ -14,6 +23,10 @@ export default async function ImportTransactionsPage() {
   ]);
 
   return (
-    <StatementImporter categories={categories} userRules={userRules} />
+    <StatementImporter
+      categories={categories}
+      userRules={userRules}
+      initialDemoMode={demo === 'sample'}
+    />
   );
 }

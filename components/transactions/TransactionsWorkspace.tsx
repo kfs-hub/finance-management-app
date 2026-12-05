@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { Tags, Upload, X } from 'lucide-react';
+import { Download, Tags, Upload, X } from 'lucide-react';
 import {
   createCategory,
   deleteCategory,
@@ -10,8 +10,10 @@ import {
   type CategoryInput,
   type CategoryUpdateInput,
 } from '@/lib/categories';
+import { getTodayIsoDate } from '@/lib/format';
 import { createClient } from '@/lib/supabase/client';
 import {
+  buildTransactionsCsv,
   calculateTransactionTotals,
   createTransaction,
   deleteTransaction,
@@ -224,6 +226,24 @@ function TransactionsWorkspace({
     }
   }
 
+  function handleExportCsv() {
+    if (transactions.length === 0) {
+      toast.error('No transactions to export.');
+      return;
+    }
+    const csv = buildTransactionsCsv(transactions, categoryMap);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `transactions-${getTodayIsoDate()}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+    toast.success(`Exported ${transactions.length} transactions to CSV.`);
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -244,6 +264,15 @@ function TransactionsWorkspace({
             <Upload className="h-4 w-4" />
             Import statement
           </Link>
+          <button
+            type="button"
+            disabled={transactions.length === 0}
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-xs transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <Download className="h-4 w-4 text-slate-500" />
+            Export CSV
+          </button>
           <button
             type="button"
             onClick={() => setCategoryModalOpen(true)}

@@ -9,6 +9,7 @@ import {
   Wallet,
   PiggyBank,
   BarChart3,
+  Settings,
   LogOut,
   Menu,
   X,
@@ -26,6 +27,7 @@ const NAV_ITEMS = [
   { label: 'Budgets', href: '/budgets', icon: Wallet },
   { label: 'Savings', href: '/savings', icon: PiggyBank },
   { label: 'Insights', href: '/insights', icon: BarChart3 },
+  { label: 'Settings', href: '/settings', icon: Settings },
 ] as const;
 
 export function SidebarLayout({ children, userEmail }: SidebarLayoutProps) {
@@ -138,7 +140,7 @@ export function SidebarLayout({ children, userEmail }: SidebarLayoutProps) {
           </button>
         </header>
 
-        <main className="flex-1 p-6 md:p-8">
+        <main className="flex-1 p-4 sm:p-6 md:p-8">
           <div className="mx-auto max-w-5xl">{children}</div>
         </main>
       </div>
