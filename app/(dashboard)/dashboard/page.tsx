@@ -1,10 +1,25 @@
-export default function DashboardPage() {
+import { getCategories } from '@/lib/categories';
+import { getCurrentMonth } from '@/lib/format';
+import { createClient } from '@/lib/supabase/server';
+import { getTransactions } from '@/lib/transactions';
+import { DashboardWorkspace } from '@/components/dashboard/DashboardWorkspace';
+
+export const dynamic = 'force-dynamic';
+
+export default async function DashboardPage() {
+  const supabase = await createClient();
+  const currentMonth = getCurrentMonth();
+
+  const [transactions, categories] = await Promise.all([
+    getTransactions(supabase),
+    getCategories(supabase),
+  ]);
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Dashboard</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Overview of your income, expenses, and financial summary.
-      </p>
-    </div>
+    <DashboardWorkspace
+      initialMonth={currentMonth}
+      transactions={transactions}
+      categories={categories}
+    />
   );
 }

@@ -89,3 +89,25 @@ export function formatMonthLabel(month: string): string {
     year: 'numeric',
   });
 }
+
+export function formatShortMonthLabel(month: string): string {
+  const [year, mon] = month.split('-').map(Number);
+  if (!year || !mon || mon < 1 || mon > 12) {
+    return month;
+  }
+  return new Date(year, mon - 1, 1).toLocaleDateString('en-IN', {
+    month: 'short',
+    year: '2-digit',
+  });
+}
+
+export function getPreviousMonth(month: string): string {
+  const [year, mon] = month.split('-').map(Number);
+  if (!year || !mon || mon < 1 || mon > 12) {
+    return getCurrentMonth();
+  }
+  if (mon === 1) {
+    return `${year - 1}-12`;
+  }
+  return `${year}-${String(mon - 1).padStart(2, '0')}`;
+}
