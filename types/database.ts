@@ -1,14 +1,15 @@
 export type CategoryType = 'income' | 'expense';
+export type TransactionSource = 'manual' | 'import';
 
-export interface Category {
+export type Category = {
   id: string;
   user_id: string;
   name: string;
   type: CategoryType;
   color: string;
-}
+};
 
-export interface Transaction {
+export type Transaction = {
   id: string;
   user_id: string;
   category_id: string | null;
@@ -17,54 +18,162 @@ export interface Transaction {
   description: string;
   date: string;
   created_at: string;
-}
+  import_hash: string | null;
+  source: TransactionSource | null;
+};
 
-export interface Budget {
+export type CategoryRule = {
+  id: string;
+  user_id: string;
+  keyword: string;
+  category_id: string;
+};
+
+export type Budget = {
   id: string;
   user_id: string;
   category_id: string;
   monthly_limit: number;
   month: string; // YYYY-MM
-}
+};
 
-export interface SavingsGoal {
+export type SavingsGoal = {
   id: string;
   user_id: string;
   name: string;
   target_amount: number;
   saved_amount: number;
   deadline: string | null;
-}
+};
 
-export interface Database {
+export type Database = {
   public: {
     Tables: {
       categories: {
         Row: Category;
-        Insert: Omit<Category, 'id'> & { id?: string };
-        Update: Partial<Omit<Category, 'id' | 'user_id'>>;
+        Insert: {
+          id?: string;
+          user_id: string;
+          name: string;
+          type: CategoryType;
+          color?: string;
+        };
+        Update: {
+          name?: string;
+          type?: CategoryType;
+          color?: string;
+        };
+        Relationships: [];
       };
       transactions: {
         Row: Transaction;
-        Insert: Omit<Transaction, 'id' | 'created_at'> & {
+        Insert: {
           id?: string;
+          user_id: string;
+          category_id?: string | null;
+          type: CategoryType;
+          amount: number;
+          description?: string;
+          date?: string;
           created_at?: string;
+          import_hash?: string | null;
+          source?: TransactionSource | null;
         };
-        Update: Partial<Omit<Transaction, 'id' | 'user_id' | 'created_at'>>;
+        Update: {
+          category_id?: string | null;
+          type?: CategoryType;
+          amount?: number;
+          description?: string;
+          date?: string;
+          import_hash?: string | null;
+          source?: TransactionSource | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'transactions_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      category_rules: {
+        Row: CategoryRule;
+        Insert: {
+          id?: string;
+          user_id: string;
+          keyword: string;
+          category_id: string;
+        };
+        Update: {
+          keyword?: string;
+          category_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'category_rules_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       budgets: {
         Row: Budget;
-        Insert: Omit<Budget, 'id'> & { id?: string };
-        Update: Partial<Omit<Budget, 'id' | 'user_id'>>;
+        Insert: {
+          id?: string;
+          user_id: string;
+          category_id: string;
+          monthly_limit: number;
+          month: string;
+        };
+        Update: {
+          category_id?: string;
+          monthly_limit?: number;
+          month?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'budgets_category_id_fkey';
+            columns: ['category_id'];
+            isOneToOne: false;
+            referencedRelation: 'categories';
+            referencedColumns: ['id'];
+          },
+        ];
       };
       savings_goals: {
         Row: SavingsGoal;
-        Insert: Omit<SavingsGoal, 'id' | 'saved_amount'> & {
+        Insert: {
           id?: string;
+          user_id: string;
+          name: string;
+          target_amount: number;
           saved_amount?: number;
+          deadline?: string | null;
         };
-        Update: Partial<Omit<SavingsGoal, 'id' | 'user_id'>>;
+        Update: {
+          name?: string;
+          target_amount?: number;
+          saved_amount?: number;
+          deadline?: string | null;
+        };
+        Relationships: [];
       };
     };
+    Views: {
+      [_ in never]: never;
+    };
+    Functions: {
+      [_ in never]: never;
+    };
+    Enums: {
+      [_ in never]: never;
+    };
+    CompositeTypes: {
+      [_ in never]: never;
+    };
   };
-}
+};

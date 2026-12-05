@@ -13,6 +13,7 @@ import {
   Menu,
   X,
 } from 'lucide-react';
+import { ToastProvider } from '@/components/ui/Toast';
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -97,7 +98,8 @@ export function SidebarLayout({ children, userEmail }: SidebarLayoutProps) {
   );
 
   return (
-    <div className="flex min-h-screen bg-slate-50">
+    <ToastProvider>
+      <div className="flex min-h-screen bg-slate-50">
       {/* Desktop sidebar */}
       <aside className="hidden w-60 shrink-0 border-r border-slate-200 bg-white md:block">
         <div className="sticky top-0 h-screen">{navContent}</div>
@@ -141,5 +143,6 @@ export function SidebarLayout({ children, userEmail }: SidebarLayoutProps) {
         </main>
       </div>
     </div>
+    </ToastProvider>
   );
 }

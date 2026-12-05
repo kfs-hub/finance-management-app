@@ -1,10 +1,22 @@
-export default function TransactionsPage() {
+import { getCategories } from '@/lib/categories';
+import { createClient } from '@/lib/supabase/server';
+import { getTransactions } from '@/lib/transactions';
+import { TransactionsWorkspace } from '@/components/transactions/TransactionsWorkspace';
+
+export const dynamic = 'force-dynamic';
+
+export default async function TransactionsPage() {
+  const supabase = await createClient();
+
+  const [transactions, categories] = await Promise.all([
+    getTransactions(supabase),
+    getCategories(supabase),
+  ]);
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Transactions</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Record and review your income and expense transactions.
-      </p>
-    </div>
+    <TransactionsWorkspace
+      initialTransactions={transactions}
+      initialCategories={categories}
+    />
   );
 }
