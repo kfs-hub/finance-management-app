@@ -1,10 +1,28 @@
-export default function InsightsPage() {
+import { getAllBudgets } from '@/lib/budgets';
+import { getCategories } from '@/lib/categories';
+import { getCurrentMonth } from '@/lib/format';
+import { createClient } from '@/lib/supabase/server';
+import { getTransactions } from '@/lib/transactions';
+import { InsightsWorkspace } from '@/components/insights/InsightsWorkspace';
+
+export const dynamic = 'force-dynamic';
+
+export default async function InsightsPage() {
+  const supabase = await createClient();
+  const currentMonth = getCurrentMonth();
+
+  const [transactions, categories, budgets] = await Promise.all([
+    getTransactions(supabase),
+    getCategories(supabase),
+    getAllBudgets(supabase),
+  ]);
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Insights</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Explore trends and spending analytics across categories.
-      </p>
-    </div>
+    <InsightsWorkspace
+      initialMonth={currentMonth}
+      transactions={transactions}
+      categories={categories}
+      budgets={budgets}
+    />
   );
 }

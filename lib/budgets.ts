@@ -42,6 +42,21 @@ export async function getBudgetsForMonth(
   return (data ?? []).map(normalizeBudget);
 }
 
+export async function getAllBudgets(
+  supabase: AppSupabaseClient
+): Promise<Budget[]> {
+  const { data, error } = await supabase
+    .from('budgets')
+    .select(BUDGET_COLUMNS)
+    .order('month', { ascending: false });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return (data ?? []).map(normalizeBudget);
+}
+
 export async function upsertBudget(
   supabase: AppSupabaseClient,
   input: BudgetInput

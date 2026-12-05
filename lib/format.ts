@@ -111,3 +111,14 @@ export function getPreviousMonth(month: string): string {
   }
   return `${year}-${String(mon - 1).padStart(2, '0')}`;
 }
+
+export function getNextMonth(month: string): string {
+  const [year, mon] = month.split('-').map(Number);
+  if (!year || !mon || mon < 1 || mon > 12) {
+    return getCurrentMonth();
+  }
+  if (mon === 12) {
+    return `${year + 1}-01`;
+  }
+  return `${year}-${String(mon + 1).padStart(2, '0')}`;
+}
