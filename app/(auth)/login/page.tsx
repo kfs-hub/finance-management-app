@@ -1,4 +1,9 @@
+import type { Metadata } from 'next';
 import { AuthForm } from '@/components/auth/AuthForm';
+
+export const metadata: Metadata = {
+  title: 'Sign In',
+};
 
 interface LoginPageProps {
   searchParams: Promise<{ redirectTo?: string }>;

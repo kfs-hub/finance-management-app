@@ -1,7 +1,12 @@
+import type { Metadata } from 'next';
 import { getCategories } from '@/lib/categories';
 import { getCategoryRules } from '@/lib/category-rules';
 import { createClient } from '@/lib/supabase/server';
 import { StatementImporter } from '@/components/transactions/StatementImporter';
+
+export const metadata: Metadata = {
+  title: 'Import Statement',
+};
 
 export const dynamic = 'force-dynamic';
 

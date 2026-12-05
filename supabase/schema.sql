@@ -1,4 +1,4 @@
--- Personal Finance Analyzer - Supabase Schema
+-- Coinsight - Supabase Schema
 -- Run this script in the Supabase SQL Editor to initialize tables, RLS policies, and triggers.
 
 create extension if not exists "pgcrypto";

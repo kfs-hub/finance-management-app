@@ -236,7 +236,7 @@ function TransactionsWorkspace({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `transactions-${getTodayIsoDate()}.csv`;
+    link.download = `coinsight-transactions-${getTodayIsoDate()}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);

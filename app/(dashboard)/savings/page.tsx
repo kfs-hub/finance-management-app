@@ -1,8 +1,13 @@
+import type { Metadata } from 'next';
 import { getCurrentMonth, getMonthDateRange } from '@/lib/format';
 import { getSavingsGoals } from '@/lib/savings';
 import { createClient } from '@/lib/supabase/server';
 import { getTransactions } from '@/lib/transactions';
 import { SavingsWorkspace } from '@/components/savings/SavingsWorkspace';
+
+export const metadata: Metadata = {
+  title: 'Savings',
+};
 
 export const dynamic = 'force-dynamic';
 

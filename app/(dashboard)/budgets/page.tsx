@@ -1,9 +1,14 @@
+import type { Metadata } from 'next';
 import { getBudgetsForMonth } from '@/lib/budgets';
 import { getCategories } from '@/lib/categories';
 import { getCurrentMonth, getMonthDateRange } from '@/lib/format';
 import { createClient } from '@/lib/supabase/server';
 import { getTransactions } from '@/lib/transactions';
 import { BudgetsWorkspace } from '@/components/budgets/BudgetsWorkspace';
+
+export const metadata: Metadata = {
+  title: 'Budgets',
+};
 
 export const dynamic = 'force-dynamic';
 

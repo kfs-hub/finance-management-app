@@ -1,4 +1,4 @@
--- Personal Finance Analyzer - Bank Statement Import Migration
+-- Coinsight - Bank Statement Import Migration
 -- Run this script in the Supabase SQL Editor after supabase/schema.sql.
 
 -- 1. Extend transactions table for statement imports

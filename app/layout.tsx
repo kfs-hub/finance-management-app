@@ -2,8 +2,11 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Personal Finance Analyzer',
-  description: 'Track transactions, budgets, savings goals, and financial insights.',
+  title: {
+    default: 'Coinsight',
+    template: '%s | Coinsight',
+  },
+  description: 'Track, analyze and forecast your spending.',
 };
 
 export default function RootLayout({

@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
+import { Logo } from '@/components/brand/Logo';
 
 interface AuthFormProps {
   mode: 'login' | 'register';
@@ -77,11 +78,11 @@ export function AuthForm({ mode, redirectTo = '/dashboard' }: AuthFormProps) {
   return (
     <div className="flex min-h-screen items-center justify-center px-4 py-12">
       <div className="w-full max-w-sm rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-6">
-          <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Personal Finance Analyzer
-          </p>
-          <h1 className="mt-1 text-xl font-semibold text-slate-900">
+        <div className="mb-6 text-center">
+          <div className="flex justify-center">
+            <Logo size="lg" />
+          </div>
+          <h1 className="mt-4 text-xl font-semibold text-slate-900">
             {isLogin ? 'Sign in to your account' : 'Create an account'}
           </h1>
         </div>

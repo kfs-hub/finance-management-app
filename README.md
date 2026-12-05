@@ -1,6 +1,6 @@
-# Personal Finance Analyzer
+# Coinsight
 
-Personal finance tracker built with Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres + Auth + RLS), and Recharts, formatted in Indian Rupees (`INR` / `₹`).
+Track, analyze, and forecast your spending — built with Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres + Auth + RLS), and Recharts, formatted in Indian Rupees (`INR` / `₹`).
 
 ## Setup
 

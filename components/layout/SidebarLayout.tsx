@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { ToastProvider } from '@/components/ui/Toast';
+import { Logo } from '@/components/brand/Logo';
 
 interface SidebarLayoutProps {
   children: ReactNode;
@@ -41,9 +42,9 @@ export function SidebarLayout({ children, userEmail }: SidebarLayoutProps) {
           <Link
             href="/dashboard"
             onClick={() => setMobileOpen(false)}
-            className="text-sm font-semibold tracking-tight text-slate-900"
+            className="inline-flex items-center"
           >
-            Personal Finance
+            <Logo size="md" />
           </Link>
           <button
             type="button"
@@ -126,9 +127,9 @@ export function SidebarLayout({ children, userEmail }: SidebarLayoutProps) {
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden">
           <Link
             href="/dashboard"
-            className="text-sm font-semibold tracking-tight text-slate-900"
+            className="inline-flex items-center"
           >
-            Personal Finance
+            <Logo size="sm" />
           </Link>
           <button
             type="button"
