@@ -2,6 +2,10 @@
 
 Track, analyze, and forecast your spending — built with Next.js (App Router, TypeScript), Tailwind CSS, Supabase (Postgres + Auth + RLS), and Recharts, formatted in Indian Rupees (`INR` / `₹`).
 
+🚀 **Live Demo:** [Open Coinsight](https://coinsight-app-jade.vercel.app)
+
+An AI-powered personal finance management application that helps users track expenses, analyze spending patterns and gain financial insights.
+
 ## Setup
 
 ### 1. Supabase Project & Schema
