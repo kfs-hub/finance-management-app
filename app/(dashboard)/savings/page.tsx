@@ -1,10 +1,26 @@
-export default function SavingsPage() {
+import { getCurrentMonth, getMonthDateRange } from '@/lib/format';
+import { getSavingsGoals } from '@/lib/savings';
+import { createClient } from '@/lib/supabase/server';
+import { getTransactions } from '@/lib/transactions';
+import { SavingsWorkspace } from '@/components/savings/SavingsWorkspace';
+
+export const dynamic = 'force-dynamic';
+
+export default async function SavingsPage() {
+  const supabase = await createClient();
+  const currentMonth = getCurrentMonth();
+  const { startDate, endDate } = getMonthDateRange(currentMonth);
+
+  const [goals, monthTransactions] = await Promise.all([
+    getSavingsGoals(supabase),
+    getTransactions(supabase, { startDate, endDate }),
+  ]);
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Savings</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Track progress toward your savings goals.
-      </p>
-    </div>
+    <SavingsWorkspace
+      initialMonth={currentMonth}
+      initialGoals={goals}
+      initialMonthTransactions={monthTransactions}
+    />
   );
 }

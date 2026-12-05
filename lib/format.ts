@@ -54,3 +54,38 @@ export function getTodayIsoDate(): string {
   const day = String(now.getDate()).padStart(2, '0');
   return `${year}-${month}-${day}`;
 }
+
+export function getCurrentMonth(): string {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
+
+export function getMonthDateRange(month: string): {
+  startDate: string;
+  endDate: string;
+} {
+  const [year, mon] = month.split('-').map(Number);
+  if (!year || !mon || mon < 1 || mon > 12) {
+    const fallback = getCurrentMonth();
+    return getMonthDateRange(fallback);
+  }
+  const lastDay = new Date(year, mon, 0).getDate();
+  const paddedMon = String(mon).padStart(2, '0');
+  return {
+    startDate: `${year}-${paddedMon}-01`,
+    endDate: `${year}-${paddedMon}-${String(lastDay).padStart(2, '0')}`,
+  };
+}
+
+export function formatMonthLabel(month: string): string {
+  const [year, mon] = month.split('-').map(Number);
+  if (!year || !mon || mon < 1 || mon > 12) {
+    return month;
+  }
+  return new Date(year, mon - 1, 1).toLocaleDateString('en-IN', {
+    month: 'long',
+    year: 'numeric',
+  });
+}

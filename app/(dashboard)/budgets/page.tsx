@@ -1,10 +1,33 @@
-export default function BudgetsPage() {
+import { getBudgetsForMonth } from '@/lib/budgets';
+import { getCategories } from '@/lib/categories';
+import { getCurrentMonth, getMonthDateRange } from '@/lib/format';
+import { createClient } from '@/lib/supabase/server';
+import { getTransactions } from '@/lib/transactions';
+import { BudgetsWorkspace } from '@/components/budgets/BudgetsWorkspace';
+
+export const dynamic = 'force-dynamic';
+
+export default async function BudgetsPage() {
+  const supabase = await createClient();
+  const currentMonth = getCurrentMonth();
+  const { startDate, endDate } = getMonthDateRange(currentMonth);
+
+  const [budgets, expenseTransactions, categories] = await Promise.all([
+    getBudgetsForMonth(supabase, currentMonth),
+    getTransactions(supabase, {
+      type: 'expense',
+      startDate,
+      endDate,
+    }),
+    getCategories(supabase),
+  ]);
+
   return (
-    <div>
-      <h1 className="text-2xl font-semibold text-slate-900">Budgets</h1>
-      <p className="mt-1 text-sm text-slate-600">
-        Set monthly spending limits by category.
-      </p>
-    </div>
+    <BudgetsWorkspace
+      initialMonth={currentMonth}
+      initialBudgets={budgets}
+      initialExpenseTransactions={expenseTransactions}
+      categories={categories}
+    />
   );
 }
